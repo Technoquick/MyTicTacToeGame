@@ -1,18 +1,17 @@
 let boxes = document.querySelectorAll(".box");
-
 let reset = document.querySelector(".reset");
-
 let ting = new Audio("ting.mp3");
-const winAudio =new Audio("gameover.mp3")
+const winAudio = new Audio("gameover.mp3");
 let turnContainer = document.querySelector(".turnDetails");
-
+let winModal = document.querySelector(".modal");
+let winMessage = document.querySelector(".winMessageContent");
+let playAgain = document.querySelector(".playbutton");
 let isGameOver = false;
-
 let turn = "x";
 
 // turn (change content) function
 const changeTurn = () => {
-  turn = turn === "x" ? "0" : "x";
+  turn = turn === "x" ? "O" : "x";
 };
 
 const checkWin = () => {
@@ -33,11 +32,21 @@ const checkWin = () => {
       boxes[indexes?.[1]].innerHTML === boxes[indexes?.[2]].innerHTML &&
       boxes[indexes?.[0]].innerHTML !== ""
     ) {
-        let winner = boxes[indexes?.[0]].innerHTML
-        turnContainer.innerText = `${winner}won`;
-        isGameOver =true;
-        winAudio.play();
-        }
+      let winner = boxes[indexes?.[0]].innerHTML;
+      turnContainer.innerText = `${winner} won`;
+      isGameOver = true;
+      winAudio.play();
+
+      // open the win modal
+
+      winModal.style.display = "flex";
+
+      winMessage.innerText = `player ${winner} wins`;
+
+      playAgain.addEventListener("click", resetFunction);
+
+      return;
+    }
   }
 };
 
@@ -48,20 +57,49 @@ for (let i = 0; i < boxes.length; i++) {
       changeTurn();
       turnContainer.innerText = `Turn fo ${turn}`;
       ting.play();
-      
       checkWin();
+      checkForDraw();
     }
-   
   });
 }
 
-// reset functionality
-
-reset.addEventListener("click", () => {
+const resetFunction = () => {
   for (let i = 0; i < boxes.length; i++) {
     boxes[i].innerHTML = "";
   }
   turn = "x";
   isGameOver = false;
-  turnContainer.innerText = 'Turn for x';
+  turnContainer.innerText = "Turn for x";
+  winModal.style.display = "none";
+};
+
+// reset functionality
+
+reset.addEventListener("click", () => {
+  resetFunction();
 });
+
+const checkForDraw = () => {
+  let anyBlockEmpty = false;
+  for (let i = 0; i < boxes.length; i++) {
+    if ((boxes[i].innerHTML === "")) {
+      anyBlockEmpty = true;
+      break;
+    }
+  }
+
+  if (anyBlockEmpty) {
+    return;
+  }
+
+  // anyblockempty is false
+
+  if (!anyBlockEmpty && !isGameOver) {
+    winModal.style.display = "flex";
+
+    winMessage.innerText = `It's a Draw `;
+
+    playAgain.addEventListener("click", resetFunction);
+    winAudio.play();
+  }
+};
